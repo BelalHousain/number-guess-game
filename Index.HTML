@@ -1,0 +1,3188 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لعبة التخمين الذكية - 4 مستويات</title>
+<style>
+    /* الأساسيات */
+    * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+    }
+    
+    body { 
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        text-align: center; 
+        background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+        margin: 0; 
+        padding: 15px;
+        min-height: 100vh;
+        color: white;
+        overflow-x: hidden;
+        display: flex;
+        flex-direction: column;
+    }
+    
+    /* شاشة اختيار المستوى */
+    .level-selection {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        padding: 20px;
+    }
+    
+    .level-title {
+        color: #4cc9f0;
+        margin-bottom: 40px;
+        font-size: 2.5em;
+        text-shadow: 0 0 20px rgba(76, 201, 240, 0.5);
+    }
+    
+    .level-subtitle {
+        color: #b8c1ec;
+        margin-bottom: 50px;
+        font-size: 1.2em;
+        max-width: 800px;
+        line-height: 1.6;
+    }
+    
+    .level-options {
+        display: flex;
+        gap: 25px;
+        justify-content: center;
+        flex-wrap: wrap;
+        margin-bottom: 40px;
+    }
+    
+    .level-card {
+        background: rgba(255, 255, 255, 0.08);
+        border-radius: 15px;
+        padding: 25px;
+        width: 280px;
+        cursor: pointer;
+        transition: all 0.3s;
+        border: 2px solid transparent;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    }
+    
+    .level-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+        background: rgba(255, 255, 255, 0.12);
+    }
+    
+    .level-card.selected {
+        border-color: #4cc9f0;
+        background: rgba(76, 201, 240, 0.15);
+        box-shadow: 0 0 30px rgba(76, 201, 240, 0.3);
+    }
+    
+    .level-card.selected.medium {
+        border-color: #f8961e;
+        background: rgba(248, 150, 30, 0.15);
+        box-shadow: 0 0 30px rgba(248, 150, 30, 0.3);
+    }
+    
+    .level-card.selected.advanced {
+        border-color: #f72585;
+        background: rgba(247, 37, 133, 0.15);
+        box-shadow: 0 0 30px rgba(247, 37, 133, 0.3);
+    }
+    
+    .level-card.selected.free {
+        border-color: #2db4b4;
+        background: rgba(45, 180, 180, 0.15);
+        box-shadow: 0 0 30px rgba(45, 180, 180, 0.4);
+    }
+    
+    .level-icon {
+        font-size: 2.8em;
+        margin-bottom: 15px;
+    }
+    
+    .level-name {
+        font-size: 1.5em;
+        margin-bottom: 12px;
+        font-weight: bold;
+    }
+    
+    .level-name.normal {
+        color: #4cc9f0;
+    }
+    
+    .level-name.medium {
+        color: #f8961e;
+    }
+    
+    .level-name.advanced {
+        color: #f72585;
+    }
+    
+    .level-name.free {
+        color: #2db4b4;
+    }
+    
+    .level-timer {
+        font-size: 1.1em;
+        font-weight: bold;
+        margin-bottom: 10px;
+        padding: 5px 15px;
+        border-radius: 20px;
+        display: inline-block;
+    }
+    
+    .level-timer.normal {
+        background: rgba(76, 201, 240, 0.2);
+        color: #4cc9f0;
+    }
+    
+    .level-timer.medium {
+        background: rgba(248, 150, 30, 0.2);
+        color: #f8961e;
+    }
+    
+    .level-timer.advanced {
+        background: rgba(247, 37, 133, 0.2);
+        color: #f72585;
+    }
+    
+    .level-timer.free {
+        background: rgba(45, 180, 180, 0.2);
+        color: #2db4b4;
+    }
+    
+    .level-description {
+        color: #b8c1ec;
+        font-size: 0.9em;
+        line-height: 1.5;
+        margin-bottom: 15px;
+        min-height: 70px;
+    }
+    
+    .level-features {
+        text-align: right;
+        color: #a8b2d8;
+        font-size: 0.8em;
+    }
+    
+    .level-features li {
+        margin-bottom: 6px;
+        list-style-type: none;
+        position: relative;
+        padding-right: 18px;
+    }
+    
+    .level-features li:before {
+        content: "✓";
+        position: absolute;
+        right: 0;
+    }
+    
+    .level-features.normal li:before {
+        color: #4cc9f0;
+    }
+    
+    .level-features.medium li:before {
+        color: #f8961e;
+    }
+    
+    .level-features.advanced li:before {
+        color: #f72585;
+    }
+    
+    .level-features.free li:before {
+        color: #2db4b4;
+    }
+    
+    /* إعدادات المستوى الحر */
+    .free-level-settings {
+        margin-top: 20px;
+        padding: 20px;
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 10px;
+        display: none;
+        max-width: 600px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+    
+    .free-level-settings.show {
+        display: block;
+        animation: fadeIn 0.5s;
+    }
+    
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(-10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .settings-title {
+        color: #2db4b4;
+        margin-bottom: 20px;
+        font-size: 1.4em;
+        text-align: center;
+    }
+    
+    .settings-section {
+        margin-bottom: 25px;
+    }
+    
+    .settings-label {
+        display: block;
+        color: #b8c1ec;
+        margin-bottom: 10px;
+        font-size: 1.1em;
+        font-weight: bold;
+    }
+    
+    .settings-options {
+        display: flex;
+        justify-content: center;
+        gap: 15px;
+        flex-wrap: wrap;
+    }
+    
+    .settings-option {
+        padding: 12px 25px;
+        background: rgba(255, 255, 255, 0.1);
+        border: 2px solid rgba(45, 180, 180, 0.3);
+        border-radius: 10px;
+        cursor: pointer;
+        transition: all 0.3s;
+        text-align: center;
+        min-width: 120px;
+    }
+    
+    .settings-option:hover {
+        background: rgba(45, 180, 180, 0.2);
+        transform: translateY(-3px);
+    }
+    
+    .settings-option.selected {
+        background: rgba(45, 180, 180, 0.3);
+        border-color: #2db4b4;
+        box-shadow: 0 0 15px rgba(45, 180, 180, 0.5);
+    }
+    
+    .option-name {
+        font-weight: bold;
+        font-size: 1.1em;
+        color: white;
+        margin-bottom: 5px;
+    }
+    
+    .option-description {
+        font-size: 0.85em;
+        color: #b8c1ec;
+    }
+    
+    /* توقيع المطور في الصفحة الرئيسية */
+    .developer-signature {
+        margin-top: 40px;
+        padding: 15px;
+        color: #b8c1ec;
+        font-size: 0.95em;
+        opacity: 0.9;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        width: 100%;
+        max-width: 800px;
+    }
+    
+    .developer-signature span {
+        color: #4cc9f0;
+        font-weight: 500;
+    }
+    
+    .start-button {
+        padding: 15px 40px;
+        font-size: 1.2em;
+        background: linear-gradient(45deg, #4cc9f0, #4361ee);
+        color: white;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: all 0.3s;
+        font-weight: bold;
+        box-shadow: 0 5px 20px rgba(67, 97, 238, 0.4);
+        margin-top: 20px;
+    }
+    
+    .start-button:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 25px rgba(67, 97, 238, 0.6);
+    }
+    
+    .start-button.medium {
+        background: linear-gradient(45deg, #f8961e, #f3722c);
+        box-shadow: 0 5px 20px rgba(248, 150, 30, 0.4);
+    }
+    
+    .start-button.medium:hover {
+        box-shadow: 0 8px 25px rgba(248, 150, 30, 0.6);
+    }
+    
+    .start-button.advanced {
+        background: linear-gradient(45deg, #f72585, #b5179e);
+        box-shadow: 0 5px 20px rgba(247, 37, 133, 0.4);
+    }
+    
+    .start-button.advanced:hover {
+        box-shadow: 0 8px 25px rgba(247, 37, 133, 0.6);
+    }
+    
+    .start-button.free {
+        background: linear-gradient(45deg, #2db4b4, #209090);
+        box-shadow: 0 5px 20px rgba(45, 180, 180, 0.4);
+    }
+    
+    .start-button.free:hover {
+        box-shadow: 0 8px 25px rgba(45, 180, 180, 0.6);
+    }
+    
+    .start-button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        transform: none !important;
+        box-shadow: none !important;
+    }
+    
+    /* تصميم لعبة منفصل */
+    .game-wrapper {
+        display: flex;
+        gap: 20px;
+        max-width: 1200px;
+        margin: 0 auto;
+        align-items: flex-start;
+        flex: 1;
+        display: none; /* مخفية في البداية */
+    }
+    
+    .container {
+        flex: 1;
+        padding: 20px;
+        background: rgba(255, 255, 255, 0.08);
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    
+    /* زر الرجوع */
+    .back-button {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        background: rgba(255, 255, 255, 0.1);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        padding: 10px 20px;
+        cursor: pointer;
+        transition: all 0.3s;
+        font-weight: bold;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        z-index: 100;
+    }
+    
+    .back-button:hover {
+        background: rgba(255, 255, 255, 0.2);
+        transform: translateX(-5px);
+    }
+    
+    /* شارة مستوى اللعبة */
+    .game-level-badge {
+        position: absolute;
+        top: 20px;
+        left: 20px;
+        background: linear-gradient(45deg, #4cc9f0, #4361ee);
+        color: white;
+        padding: 8px 20px;
+        border-radius: 20px;
+        font-weight: bold;
+        font-size: 0.9em;
+        box-shadow: 0 5px 15px rgba(76, 201, 240, 0.3);
+        z-index: 100;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .game-level-badge.medium {
+        background: linear-gradient(45deg, #f8961e, #f3722c);
+        box-shadow: 0 5px 15px rgba(248, 150, 30, 0.3);
+    }
+    
+    .game-level-badge.advanced {
+        background: linear-gradient(45deg, #f72585, #b5179e);
+        box-shadow: 0 5px 15px rgba(247, 37, 133, 0.3);
+    }
+    
+    .game-level-badge.free {
+        background: linear-gradient(45deg, #2db4b4, #209090);
+        box-shadow: 0 5px 15px rgba(45, 180, 180, 0.3);
+    }
+    
+    /* العنوان */
+    .header-title {
+        text-align: center;
+        margin-bottom: 20px;
+        margin-top: 40px; /* مسافة لزر الرجوع */
+    }
+    
+    .header-title h1 {
+        color: #4cc9f0;
+        margin-bottom: 10px;
+        font-size: 2em;
+    }
+    
+    .header-title h1.medium {
+        color: #f8961e;
+    }
+    
+    .header-title h1.advanced {
+        color: #f72585;
+    }
+    
+    .header-title h1.free {
+        color: #2db4b4;
+    }
+    
+    .subtitle {
+        color: #b8c1ec;
+        margin-bottom: 20px;
+        font-size: 1em;
+    }
+    
+    /* توقيع المطور */
+    .footer-developer {
+        text-align: center;
+        margin-top: 30px;
+        padding-top: 15px;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        color: #b8c1ec;
+        font-size: 0.85em;
+        width: 100%;
+        max-width: 1200px;
+        margin-left: auto;
+        margin-right: auto;
+        padding-bottom: 10px;
+        opacity: 0.8;
+    }
+    
+    .footer-developer span {
+        color: #4cc9f0;
+        font-weight: 500;
+    }
+    
+    /* سجل الألعاب */
+    .game-history-sidebar {
+        width: 300px;
+        background: rgba(255, 255, 255, 0.08);
+        border-radius: 15px;
+        padding: 15px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        position: sticky;
+        top: 20px;
+        max-height: calc(100vh - 40px);
+        overflow-y: auto;
+    }
+    
+    .sidebar-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #4cc9f0;
+    }
+    
+    .sidebar-title {
+        color: #4cc9f0;
+        font-size: 1em;
+        margin: 0;
+    }
+    
+    /* عدادات */
+    .sidebar-counters {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+        margin-bottom: 15px;
+    }
+    
+    .sidebar-counter {
+        padding: 10px;
+        border-radius: 8px;
+        text-align: center;
+        color: white;
+        font-weight: bold;
+    }
+    
+    .sidebar-value {
+        font-size: 1.5em;
+        margin: 5px 0;
+    }
+    
+    .sidebar-label {
+        font-size: 0.8em;
+        opacity: 0.9;
+    }
+    
+    .sidebar-total { 
+        background: linear-gradient(135deg, #4361ee, #3a0ca3);
+        grid-column: span 2;
+    }
+    
+    .sidebar-win { 
+        background: linear-gradient(135deg, #4cc9f0, #4895ef);
+    }
+    
+    .sidebar-lose { 
+        background: linear-gradient(135deg, #f72585, #b5179e);
+    }
+    
+    .sidebar-restart { 
+        background: linear-gradient(135deg, #f8961e, #f3722c);
+    }
+    
+    /* زر التصفير */
+    #resetHistoryButton {
+        background: linear-gradient(45deg, #6c757d, #495057);
+        width: 100%;
+        margin-top: 10px;
+        display: none;
+    }
+    
+    #resetHistoryButton:hover {
+        background: linear-gradient(45deg, #5a6268, #343a40);
+    }
+    
+    /* شريط الإحصائيات */
+    .stats-bar {
+        display: flex;
+        justify-content: space-between;
+        background: rgba(67, 97, 238, 0.2);
+        color: white;
+        padding: 12px;
+        border-radius: 10px;
+        margin: 15px 0;
+    }
+    
+    .stat-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+    
+    .stat-value {
+        font-size: 1.4em;
+        font-weight: bold;
+        margin-bottom: 5px;
+        color: #4cc9f0;
+    }
+    
+    .stat-label {
+        font-size: 0.8em;
+        opacity: 0.9;
+    }
+    
+    /* قسم الإدخال */
+    .input-section {
+        margin: 20px 0;
+        padding: 20px;
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 10px;
+        border: 2px dashed rgba(76, 201, 240, 0.3);
+    }
+    
+    .input-section.medium {
+        border-color: rgba(248, 150, 30, 0.3);
+    }
+    
+    .input-section.advanced {
+        border-color: rgba(247, 37, 133, 0.3);
+    }
+    
+    .input-section.free {
+        border-color: rgba(45, 180, 180, 0.3);
+    }
+    
+    #guess { 
+        padding: 12px;
+        font-size: 16px;
+        width: 220px;
+        background: rgba(255, 255, 255, 0.1);
+        border: 2px solid #4cc9f0;
+        border-radius: 8px;
+        text-align: center;
+        transition: all 0.3s;
+        font-family: monospace;
+        letter-spacing: 3px;
+        color: white;
+        margin: 10px 0;
+    }
+    
+    .medium-input #guess {
+        border-color: #f8961e;
+    }
+    
+    .advanced-input #guess {
+        border-color: #f72585;
+    }
+    
+    .free-input #guess {
+        border-color: #2db4b4;
+    }
+    
+    #guess:focus {
+        outline: none;
+        box-shadow: 0 0 15px rgba(67, 97, 238, 0.5);
+        background: rgba(255, 255, 255, 0.15);
+    }
+    
+    .medium-input #guess:focus {
+        box-shadow: 0 0 15px rgba(248, 150, 30, 0.5);
+    }
+    
+    .advanced-input #guess:focus {
+        box-shadow: 0 0 15px rgba(247, 37, 133, 0.5);
+    }
+    
+    .free-input #guess:focus {
+        box-shadow: 0 0 15px rgba(45, 180, 180, 0.5);
+    }
+    
+    #guess:disabled {
+        background: rgba(255, 255, 255, 0.05);
+        border-color: rgba(255, 255, 255, 0.2);
+        color: rgba(255, 255, 255, 0.5);
+        cursor: not-allowed;
+    }
+    
+    .buttons {
+        margin-top: 15px;
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+    
+    button {
+        padding: 12px 20px;
+        font-size: 14px;
+        cursor: pointer; 
+        color: white; 
+        border: none; 
+        border-radius: 8px;
+        transition: all 0.3s;
+        font-weight: bold;
+        min-width: 140px;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    }
+    
+    button:hover { 
+        transform: translateY(-2px);
+        box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3);
+    }
+    
+    button:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        transform: none !important;
+        box-shadow: none !important;
+    }
+    
+    #submitBtn { 
+        background: linear-gradient(45deg, #4cc9f0, #4361ee);
+    }
+    
+    #submitBtn:hover {
+        background: linear-gradient(45deg, #3a86ff, #3a0ca3);
+    }
+    
+    .medium-button #submitBtn {
+        background: linear-gradient(45deg, #f8961e, #f3722c);
+    }
+    
+    .medium-button #submitBtn:hover {
+        background: linear-gradient(45deg, #e07e0c, #d45b1a);
+    }
+    
+    .advanced-button #submitBtn {
+        background: linear-gradient(45deg, #f72585, #b5179e);
+    }
+    
+    .advanced-button #submitBtn:hover {
+        background: linear-gradient(45deg, #d9048c, #9d0b6c);
+    }
+    
+    .free-button #submitBtn {
+        background: linear-gradient(45deg, #2db4b4, #209090);
+    }
+    
+    .free-button #submitBtn:hover {
+        background: linear-gradient(45deg, #27a1a1, #1a7777);
+    }
+    
+    #restartButton { 
+        background: linear-gradient(45deg, #f72585, #b5179e);
+    }
+    
+    #restartButton:hover { 
+        background: linear-gradient(45deg, #d9048c, #9d0b6c);
+    }
+    
+    #hintButton {
+        background: linear-gradient(45deg, #4361ee, #3a0ca3);
+    }
+    
+    #hintButton:hover {
+        background: linear-gradient(45deg, #3a56d4, #2f0a8a);
+    }
+    
+    /* المؤقت - تصميم خاص لكل مستوى */
+    .timer-container {
+        display: inline-block;
+        padding: 8px 16px;
+        background: rgba(67, 97, 238, 0.2);
+        border-radius: 20px;
+        margin: 10px 0;
+        transition: all 0.3s;
+    }
+    
+    .timer-container.medium {
+        background: rgba(248, 150, 30, 0.2);
+    }
+    
+    .timer-container.advanced {
+        background: rgba(247, 37, 133, 0.2);
+    }
+    
+    .timer-container.free {
+        background: rgba(45, 180, 180, 0.2);
+    }
+    
+    .timer {
+        font-size: 1.2em;
+        font-weight: bold;
+        color: #4cc9f0;
+        font-family: monospace;
+    }
+    
+    .timer.medium {
+        color: #f8961e;
+    }
+    
+    .timer.advanced {
+        color: #f72585;
+    }
+    
+    .timer.free {
+        color: #2db4b4;
+    }
+    
+    /* مؤشر الوقت الحرج */
+    .timer.danger {
+        color: #f72585;
+        animation: pulse 1s infinite;
+    }
+    
+    @keyframes pulse {
+        0% { opacity: 1; }
+        50% { opacity: 0.5; }
+        100% { opacity: 1; }
+    }
+    
+    /* نتائج التخمين */
+    .result-container {
+        margin: 20px 0;
+        padding: 20px;
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 10px;
+        border-left: 4px solid #4cc9f0;
+        min-height: 70px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .result-container.medium {
+        border-left-color: #f8961e;
+    }
+    
+    .result-container.advanced {
+        border-left-color: #f72585;
+    }
+    
+    .result-container.free {
+        border-left-color: #2db4b4;
+    }
+    
+    #result {
+        font-size: 1.1em;
+        font-weight: 500;
+        color: white;
+        line-height: 1.5;
+        text-align: center;
+    }
+    
+    /* سجل التخمينات */
+    .history-container {
+        margin: 15px 0;
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 10px;
+        overflow: hidden;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    
+    .history-title {
+        background: rgba(67, 97, 238, 0.3);
+        color: white;
+        padding: 12px 15px;
+        font-weight: bold;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    
+    .history-title.medium {
+        background: rgba(248, 150, 30, 0.3);
+    }
+    
+    .history-title.advanced {
+        background: rgba(247, 37, 133, 0.3);
+    }
+    
+    .history-title.free {
+        background: rgba(45, 180, 180, 0.3);
+    }
+    
+    #historyList {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        max-height: 250px;
+        overflow-y: auto;
+    }
+    
+    .history-item {
+        padding: 12px 15px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    
+    .guess-info {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .guess-attempt {
+        background: #4cc9f0;
+        color: white;
+        padding: 4px 12px;
+        border-radius: 15px;
+        font-weight: bold;
+        min-width: 35px;
+        text-align: center;
+    }
+    
+    .medium-history .guess-attempt {
+        background: #f8961e;
+    }
+    
+    .advanced-history .guess-attempt {
+        background: #f72585;
+    }
+    
+    .free-history .guess-attempt {
+        background: #2db4b4;
+    }
+    
+    .guess-number {
+        font-family: monospace;
+        font-size: 1.3em;
+        letter-spacing: 4px;
+        font-weight: bold;
+        color: #4cc9f0;
+        background: rgba(76, 201, 240, 0.1);
+        padding: 6px 12px;
+        border-radius: 6px;
+    }
+    
+    .medium-history .guess-number {
+        color: #f8961e;
+        background: rgba(248, 150, 30, 0.1);
+    }
+    
+    .advanced-history .guess-number {
+        color: #f72585;
+        background: rgba(247, 37, 133, 0.1);
+    }
+    
+    .free-history .guess-number {
+        color: #2db4b4;
+        background: rgba(45, 180, 180, 0.1);
+    }
+    
+    /* أدوات المساعدة */
+    .tools-section {
+        margin: 20px 0;
+        padding: 20px;
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 10px;
+    }
+    
+    .tools-title {
+        color: #4cc9f0;
+        margin-bottom: 10px;
+        font-size: 1.2em;
+    }
+    
+    .medium-tools .tools-title {
+        color: #f8961e;
+    }
+    
+    .advanced-tools .tools-title {
+        color: #f72585;
+    }
+    
+    .free-tools .tools-title {
+        color: #2db4b4;
+    }
+    
+    .tools-description {
+        color: #b8c1ec;
+        margin-bottom: 15px;
+        font-size: 0.9em;
+    }
+    
+    .number-row {
+        margin: 10px 0;
+        display: flex;
+        justify-content: center;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+    
+    .number-box-container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+    
+    .number-box {
+        width: 50px;
+        height: 50px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        font-weight: bold;
+        background: rgba(255, 255, 255, 0.1);
+        border: 2px solid #4cc9f0;
+        cursor: pointer;
+        border-radius: 8px;
+        transition: all 0.2s;
+        color: white;
+    }
+    
+    .number-box:hover {
+        background: rgba(76, 201, 240, 0.2);
+        transform: scale(1.05);
+    }
+    
+    .medium-number .number-box {
+        border-color: #f8961e;
+    }
+    
+    .medium-number .number-box:hover {
+        background: rgba(248, 150, 30, 0.2);
+    }
+    
+    .advanced-number .number-box {
+        border-color: #f72585;
+    }
+    
+    .advanced-number .number-box:hover {
+        background: rgba(247, 37, 133, 0.2);
+    }
+    
+    .free-number .number-box {
+        border-color: #2db4b4;
+    }
+    
+    .free-number .number-box:hover {
+        background: rgba(45, 180, 180, 0.2);
+    }
+    
+    .color-indicator {
+        width: 40px;
+        height: 8px;
+        margin-top: 5px;
+        border-radius: 4px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        background-color: transparent;
+        transition: all 0.3s;
+    }
+    
+    .color-indicator.blue { 
+        background-color: #4361ee !important; 
+        border: none !important; 
+    }
+    
+    .color-indicator.green { 
+        background-color: #4cc9f0 !important; 
+        border: none !important; 
+    }
+    
+    .color-indicator.yellow { 
+        background-color: #f8961e !important; 
+        border: none !important; 
+    }
+    
+    .color-indicator.orange { 
+        background-color: #f72585 !important; 
+        border: none !important; 
+    }
+    
+    .color-picker {
+        display: flex;
+        justify-content: center;
+        gap: 12px;
+        margin-top: 15px;
+        flex-wrap: wrap;
+    }
+    
+    .color-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        cursor: pointer;
+    }
+    
+    .color-box {
+        width: 40px;
+        height: 40px;
+        border: 2px solid white;
+        border-radius: 8px;
+        margin-bottom: 5px;
+        transition: all 0.2s;
+    }
+    
+    .color-box.blue { background-color: #4361ee; }
+    .color-box.green { background-color: #4cc9f0; }
+    .color-box.yellow { background-color: #f8961e; }
+    .color-box.orange { background-color: #f72585; }
+    .color-box.default { 
+        background-color: transparent; 
+        border: 2px dashed #999;
+    }
+    
+    .color-box:hover {
+        transform: scale(1.1);
+    }
+    
+    .color-box.selected {
+        border-color: #4cc9f0;
+        box-shadow: 0 0 15px rgba(76, 201, 240, 0.8);
+        transform: scale(1.1);
+    }
+    
+    .medium-color .color-box.selected {
+        border-color: #f8961e;
+        box-shadow: 0 0 15px rgba(248, 150, 30, 0.8);
+    }
+    
+    .advanced-color .color-box.selected {
+        border-color: #f72585;
+        box-shadow: 0 0 15px rgba(247, 37, 133, 0.8);
+    }
+    
+    .free-color .color-box.selected {
+        border-color: #2db4b4;
+        box-shadow: 0 0 15px rgba(45, 180, 180, 0.8);
+    }
+    
+    .color-label {
+        font-size: 11px;
+        color: #b8c1ec;
+    }
+    
+    /* شريط التقدم */
+    .progress-container {
+        margin: 15px 0;
+    }
+    
+    .progress-label {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 5px;
+        font-size: 0.9em;
+        color: #b8c1ec;
+    }
+    
+    .progress-bar {
+        height: 12px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 6px;
+        overflow: hidden;
+    }
+    
+    .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #4cc9f0, #4361ee);
+        border-radius: 6px;
+        transition: width 0.5s ease;
+    }
+    
+    .medium-progress .progress-fill {
+        background: linear-gradient(90deg, #f8961e, #f3722c);
+    }
+    
+    .advanced-progress .progress-fill {
+        background: linear-gradient(90deg, #f72585, #b5179e);
+    }
+    
+    .free-progress .progress-fill {
+        background: linear-gradient(90deg, #2db4b4, #209090);
+    }
+    
+    /* نمط الفوز والخسارة */
+    .winning {
+        background: linear-gradient(135deg, rgba(76, 201, 240, 0.15), rgba(67, 97, 238, 0.15));
+        border-left-color: #4cc9f0;
+    }
+    
+    .medium-winning {
+        background: linear-gradient(135deg, rgba(248, 150, 30, 0.15), rgba(243, 114, 44, 0.15));
+        border-left-color: #f8961e;
+    }
+    
+    .advanced-winning {
+        background: linear-gradient(135deg, rgba(247, 37, 133, 0.15), rgba(181, 23, 158, 0.15));
+        border-left-color: #f72585;
+    }
+    
+    .free-winning {
+        background: linear-gradient(135deg, rgba(45, 180, 180, 0.15), rgba(32, 144, 144, 0.15));
+        border-left-color: #2db4b4;
+    }
+    
+    .losing {
+        background: linear-gradient(135deg, rgba(247, 37, 133, 0.15), rgba(181, 23, 158, 0.15));
+        border-left-color: #f72585;
+    }
+    
+    .restart-message {
+        background: linear-gradient(135deg, rgba(248, 150, 30, 0.15), rgba(243, 114, 44, 0.15));
+        border-left-color: #f8961e;
+    }
+    
+    /* رسائل البانر */
+    .message-banner {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background: linear-gradient(45deg, #4361ee, #4cc9f0);
+        color: white;
+        padding: 15px 25px;
+        border-radius: 10px;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+        z-index: 1000;
+        transform: translateX(150%);
+        transition: transform 0.5s ease;
+        max-width: 300px;
+        text-align: right;
+    }
+    
+    .message-banner.show {
+        transform: translateX(0);
+    }
+    
+    .message-banner.error {
+        background: linear-gradient(45deg, #f72585, #b5179e);
+    }
+    
+    .message-banner.warning {
+        background: linear-gradient(45deg, #f8961e, #f3722c);
+    }
+    
+    .message-banner.success {
+        background: linear-gradient(45deg, #4cc9f0, #4895ef);
+    }
+    
+    /* زر المساعدة في الصفحة الرئيسية */
+    .help-icon {
+        position: fixed;
+        top: 20px;
+        left: 20px;
+        background: linear-gradient(45deg, #f72585, #b5179e);
+        color: white;
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5em;
+        cursor: pointer;
+        z-index: 1000;
+        box-shadow: 0 5px 15px rgba(247, 37, 133, 0.3);
+        transition: all 0.3s;
+    }
+    
+    .help-icon:hover {
+        transform: scale(1.1);
+        box-shadow: 0 8px 20px rgba(247, 37, 133, 0.5);
+    }
+    
+    /* نافذة التعليمات */
+    .instructions-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: rgba(0, 0, 0, 0.8);
+        z-index: 2000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.3s;
+    }
+    
+    .instructions-overlay.show {
+        opacity: 1;
+        visibility: visible;
+    }
+    
+    .instructions-container {
+        background: linear-gradient(135deg, #1a1a2e, #16213e);
+        border-radius: 20px;
+        width: 90%;
+        max-width: 800px;
+        max-height: 90vh;
+        overflow-y: auto;
+        padding: 30px;
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.5);
+        border: 2px solid #4cc9f0;
+        position: relative;
+        animation: slideUp 0.5s ease;
+    }
+    
+    @keyframes slideUp {
+        from { transform: translateY(50px); opacity: 0; }
+        to { transform: translateY(0); opacity: 1; }
+    }
+    
+    .instructions-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+        padding-bottom: 15px;
+        border-bottom: 2px solid #4cc9f0;
+    }
+    
+    .instructions-title {
+        color: #4cc9f0;
+        font-size: 1.8em;
+        margin: 0;
+    }
+    
+    .close-instructions {
+        background: #f72585;
+        color: white;
+        border: none;
+        border-radius: 50%;
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2em;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+    
+    .close-instructions:hover {
+        background: #d9048c;
+        transform: scale(1.1);
+    }
+    
+    .instructions-content {
+        text-align: right;
+    }
+    
+    .instructions-section {
+        margin-bottom: 30px;
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 15px;
+        padding: 20px;
+        border-left: 4px solid #4cc9f0;
+    }
+    
+    .section-title {
+        color: #4cc9f0;
+        font-size: 1.4em;
+        margin-bottom: 15px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .instructions-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+    
+    .instructions-list li {
+        margin-bottom: 12px;
+        padding-right: 30px;
+        position: relative;
+        color: #b8c1ec;
+        line-height: 1.6;
+        font-size: 1.05em;
+    }
+    
+    .instructions-list li:before {
+        content: "•";
+        position: absolute;
+        right: 10px;
+        color: #4cc9f0;
+        font-size: 1.5em;
+    }
+    
+    .level-colors {
+        display: flex;
+        gap: 15px;
+        margin-top: 10px;
+        flex-wrap: wrap;
+    }
+    
+    .level-color-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 15px;
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.05);
+    }
+    
+    .color-dot {
+        width: 15px;
+        height: 15px;
+        border-radius: 50%;
+    }
+    
+    .color-dot.normal { background-color: #4cc9f0; }
+    .color-dot.medium { background-color: #f8961e; }
+    .color-dot.advanced { background-color: #f72585; }
+    .color-dot.free { background-color: #2db4b4; }
+    
+    .tools-explanation {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+        margin-top: 15px;
+    }
+    
+    .tool-item {
+        background: rgba(255, 255, 255, 0.05);
+        padding: 15px;
+        border-radius: 10px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    
+    .tool-icon {
+        font-size: 1.8em;
+        margin-bottom: 10px;
+    }
+    
+    .tool-name {
+        color: #4cc9f0;
+        font-weight: bold;
+        margin-bottom: 5px;
+    }
+    
+    .tool-description {
+        color: #b8c1ec;
+        font-size: 0.9em;
+        line-height: 1.5;
+    }
+    
+    .winning-example {
+        background: linear-gradient(135deg, rgba(76, 201, 240, 0.1), rgba(67, 97, 238, 0.1));
+        padding: 15px;
+        border-radius: 10px;
+        margin-top: 10px;
+        border: 1px solid rgba(76, 201, 240, 0.3);
+    }
+    
+    /* التكيف مع الشاشات الصغيرة */
+    @media (max-width: 1100px) {
+        .game-wrapper {
+            flex-direction: column;
+        }
+        
+        .game-history-sidebar {
+            width: 100%;
+            position: static;
+            max-height: none;
+        }
+    }
+    
+    @media (max-width: 900px) {
+        .level-options {
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .level-card {
+            width: 100%;
+            max-width: 400px;
+        }
+        
+        .tools-explanation {
+            grid-template-columns: 1fr;
+        }
+    }
+    
+    @media (max-width: 768px) {
+        .container, .game-history-sidebar {
+            padding: 15px;
+        }
+        
+        .header-title h1 {
+            font-size: 1.6em;
+        }
+        
+        .sidebar-counters {
+            grid-template-columns: 1fr;
+        }
+        
+        .sidebar-total {
+            grid-column: span 1;
+        }
+        
+        .buttons {
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        button {
+            width: 100%;
+            max-width: 250px;
+        }
+        
+        #guess {
+            width: 90%;
+            max-width: 250px;
+        }
+        
+        .message-banner {
+            max-width: 90%;
+            left: 5%;
+            right: 5%;
+        }
+        
+        .number-box {
+            width: 40px;
+            height: 40px;
+            font-size: 18px;
+        }
+        
+        .color-box {
+            width: 35px;
+            height: 35px;
+        }
+        
+        .color-indicator {
+            width: 35px;
+        }
+        
+        .back-button, .game-level-badge {
+            position: relative;
+            top: 0;
+            right: 0;
+            left: 0;
+            margin: 10px auto;
+            width: 90%;
+            text-align: center;
+        }
+        
+        .settings-options {
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .settings-option {
+            width: 90%;
+            max-width: 250px;
+        }
+        
+        .help-icon {
+            top: 10px;
+            left: 10px;
+            width: 40px;
+            height: 40px;
+            font-size: 1.2em;
+        }
+        
+        .instructions-container {
+            padding: 20px;
+            width: 95%;
+        }
+        
+        .instructions-title {
+            font-size: 1.5em;
+        }
+        
+        .level-colors {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+    }
+    
+    @media (max-width: 480px) {
+        .header-title h1 {
+            font-size: 1.4em;
+        }
+        
+        .number-box {
+            width: 35px;
+            height: 35px;
+            font-size: 16px;
+        }
+        
+        .color-box {
+            width: 30px;
+            height: 30px;
+        }
+        
+        .color-indicator {
+            width: 35px;
+        }
+        
+        .instructions-container {
+            padding: 15px;
+        }
+        
+        .instructions-title {
+            font-size: 1.3em;
+        }
+        
+        .section-title {
+            font-size: 1.2em;
+        }
+        
+        .instructions-list li {
+            font-size: 1em;
+        }
+    }
+</style>
+</head>
+<body>
+
+<!-- زر المساعدة في الصفحة الرئيسية -->
+<div id="helpIcon" class="help-icon" title="تعليمات اللعبة" onclick="openInstructions()">؟</div>
+
+<!-- نافذة التعليمات -->
+<div id="instructionsOverlay" class="instructions-overlay">
+    <div class="instructions-container">
+        <div class="instructions-header">
+            <h2 class="instructions-title">📚 شرح اللعبة وقواعدها</h2>
+            <button class="close-instructions" onclick="closeInstructions()">✕</button>
+        </div>
+        
+        <div class="instructions-content">
+            <div class="instructions-section">
+                <h3 class="section-title">🎯 هدف اللعبة</h3>
+                <ul class="instructions-list">
+                    <li>تخمين العدد السري المكون من <strong>4 أرقام مختلفة</strong> (مثال: 1234)</li>
+                    <li>كل رقم من 0 إلى 9 ولا يمكن تكرار الأرقام في العدد السري</li>
+                    <li>في <strong>المستوى الحر</strong> يمكنك اختيار 4 أو 5 أرقام</li>
+                    <li>الفوز يحصل عندما تخمن العدد الصحيح تماماً بنفس الترتيب</li>
+                </ul>
+            </div>
+            
+            <div class="instructions-section">
+                <h3 class="section-title">⚙️ كيفية اللعب</h3>
+                <ul class="instructions-list">
+                    <li>أدخل 4 أرقام مختلفة في مربع الإدخال (أو 5 في المستوى الحر)</li>
+                    <li>اضغط على زر <strong>"تخمين"</strong> أو مفتاح <strong>Enter</strong></li>
+                    <li>ستظهر لك نتيجة تخمينك:
+                        <div class="winning-example">
+                            <strong>مثال:</strong> إذا كان العدد السري هو 1234 وتخمينك هو 1356:<br>
+                            • ✓ رقم صحيح في مكانه الصحيح<br>
+                            • ✓ رقم صحيح ولكن في مكان خاطئ<br>
+                        </div>
+                    </li>
+                    <li>استخدم النتائج السابقة لتضييق احتمالات التخمين القادم</li>
+                </ul>
+            </div>
+            
+            <div class="instructions-section">
+                <h3 class="section-title">🎮 مستويات اللعبة</h3>
+                <p style="color: #b8c1ec; margin-bottom: 15px;">اختر المستوى المناسب لمهاراتك:</p>
+                
+                <div class="level-colors">
+                    <div class="level-color-item">
+                        <div class="color-dot normal"></div>
+                        <span style="color: #4cc9f0;"><strong>المستوى العادي:</strong> وقت مفتوح - 15 محاولة</span>
+                    </div>
+                    <div class="level-color-item">
+                        <div class="color-dot medium"></div>
+                        <span style="color: #f8961e;"><strong>المستوى المتوسط:</strong> 10 دقائق - 15 محاولة</span>
+                    </div>
+                    <div class="level-color-item">
+                        <div class="color-dot advanced"></div>
+                        <span style="color: #f72585;"><strong>المستوى المتقدم:</strong> 5 دقائق - 15 محاولة</span>
+                    </div>
+                    <div class="level-color-item">
+                        <div class="color-dot free"></div>
+                        <span style="color: #2db4b4;"><strong>المستوى الحر:</strong> تخصيص كامل للإعدادات</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="instructions-section">
+                <h3 class="section-title">🛠️ أدوات المساعدة</h3>
+                <p style="color: #b8c1ec; margin-bottom: 15px;">استخدم هذه الأدوات لتحسين أدائك:</p>
+                
+                <div class="tools-explanation">
+                    <div class="tool-item">
+                        <div class="tool-icon">💡</div>
+                        <div class="tool-name">زر التلميح</div>
+                        <div class="tool-description">يعطيك تلميحاً عشوائياً لمساعدتك في التخمين التالي</div>
+                    </div>
+                    
+                    <div class="tool-item">
+                        <div class="tool-icon">🎨</div>
+                        <div class="tool-name">أداة التلوين</div>
+                        <div class="tool-description">لوّن الأرقام حسب حالتها: موجود، في مكانه، محتمل، غير موجود</div>
+                    </div>
+                    
+                    <div class="tool-item">
+                        <div class="tool-icon">📋</div>
+                        <div class="tool-name">سجل التخمينات</div>
+                        <div class="tool-description">تابع كل تخميناتك السابقة ونتائجها لتحليل نمط اللعبة</div>
+                    </div>
+                    
+                    <div class="tool-item">
+                        <div class="tool-icon">📊</div>
+                        <div class="tool-name">إحصائيات اللعبة</div>
+                        <div class="tool-description">شاهد إحصائياتك العامة وأدائك في الألعاب السابقة</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="instructions-section">
+                <h3 class="section-title">🏆 قوانين الفوز والخسارة</h3>
+                <ul class="instructions-list">
+                    <li><strong>الفوز:</strong> تخمين العدد السري الصحيح خلال المحاولات المحددة</li>
+                    <li><strong>الخسارة:</strong> انتهاء المحاولات أو الوقت قبل الوصول للعدد الصحيح</li>
+                    <li><strong>الإعادة:</strong> يمكنك إعادة اللعبة في أي وقت بعد التخمين الأول لكن الإعادة تعتبر خسارة وتدون في الاحصائيات</li>
+                    <li><strong>المؤقت:</strong> في المستويات المتوسط والمتقدم والحر (إن اخترته) لا يمكن إيقافه</li>
+                </ul>
+            </div>
+            
+            <div class="instructions-section">
+                <h3 class="section-title">💡 نصائح للعب أفضل</h3>
+                <ul class="instructions-list">
+                    <li>ابدأ باستراتيجية ذكية لاستكشاف أكبر عدد من الأرقام المحتملة</li>
+                    <li>استخدم أداة التلوين لتنظيم أفكارك وتتبع الأرقام</li>
+                    <li>راقب سجل التخمينات لتجنب تكرار الأخطاء</li>
+                    <li>في المستويات الزمنية، ركز على الأرقام المؤكدة أولاً</li>
+                    <li>استخدم زر التلميح عندما تشعر أنك عالق</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- شاشة اختيار مستوى اللعبة -->
+<div id="levelSelection" class="level-selection">
+    <h1 class="level-title">🎮 لعبة التخمين الذكية</h1>
+    <p class="level-subtitle">اختر مستوى اللعبة الذي يناسب مهاراتك. يمكنك تغيير المستوى لاحقاً باستخدام زر الرجوع</p>
+    
+    <div class="level-options">
+        <!-- المستوى العادي -->
+        <div class="level-card" id="normalLevel" onclick="selectLevel('normal')">
+            <div class="level-icon">😎</div>
+            <div class="level-name normal">المستوى العادي</div>
+            <div class="level-timer normal">⏱️ وقت مفتوح</div>
+            <div class="level-description">لعبة تقليدية بدون ضغط الوقت. استمتع بالتخمين براحة تامة</div>
+            <ul class="level-features normal">
+                <li>15 محاولة كحد أقصى</li>
+                <li>وقت مفتوح</li>
+                <li>مثالي للمبتدئين</li>
+                <li>استمتع باللعبة بدون ضغط</li>
+                <li>تعلم استراتيجيات التخمين</li>
+            </ul>
+        </div>
+        
+        <!-- المستوى المتوسط -->
+        <div class="level-card" id="mediumLevel" onclick="selectLevel('medium')">
+            <div class="level-icon">⚡</div>
+            <div class="level-name medium">المستوى المتوسط</div>
+            <div class="level-timer medium">⏱️ 10 دقائق</div>
+            <div class="level-description">تحدي معتدل! لديك 10 دقائق لحل اللغز. الوقت لا يتوقف!</div>
+            <ul class="level-features medium">
+                <li>15 محاولة كحد أقصى</li>
+                <li>مؤقت 10 دقائق</li>
+                <li>انتهاء الوقت = خسارة</li>
+                <li>لا يمكن وقف المؤقت</li>
+                <li>مناسب للمتوسطين</li>
+            </ul>
+        </div>
+        
+        <!-- المستوى المتقدم -->
+        <div class="level-card" id="advancedLevel" onclick="selectLevel('advanced')">
+            <div class="level-icon">🔥</div>
+            <div class="level-name advanced">المستوى المتقدم</div>
+            <div class="level-timer advanced">⏱️ 5 دقائق</div>
+            <div class="level-description">تحدي حقيقي! لديك 5 دقائق فقط لحل اللغز. الوقت لا يتوقف!</div>
+            <ul class="level-features advanced">
+                <li>15 محاولة كحد أقصى</li>
+                <li>مؤقت 5 دقائق فقط</li>
+                <li>انتهاء الوقت = خسارة</li>
+                <li>لا يمكن وقف المؤقت</li>
+                <li>تحدي للمحترفين</li>
+            </ul>
+        </div>
+        
+        <!-- المستوى الحر -->
+        <div class="level-card" id="freeLevel" onclick="selectLevel('free')">
+            <div class="level-icon">🎮</div>
+            <div class="level-name free">المستوى الحر</div>
+            <div class="level-timer free">⚙️ تخصيص كامل</div>
+            <div class="level-description">اختر إعدادات اللعبة بنفسك! عدد التخمينات والمؤقت وطول العدد السري حسب رغبتك</div>
+            <ul class="level-features free">
+                <li>اختر عدد التخمينات</li>
+                <li>اختر المؤقت المناسب</li>
+                <li>اختر طول العدد السري</li>
+                <li>تخصيص كامل</li>
+                <li>مناسب للجميع</li>
+            </ul>
+        </div>
+    </div>
+    
+    <!-- إعدادات المستوى الحر -->
+    <div id="freeLevelSettings" class="free-level-settings">
+        <h3 class="settings-title">⚙️ إعدادات المستوى الحر</h3>
+        
+        <!-- اختيار عدد الأرقام -->
+        <div class="settings-section">
+            <label class="settings-label">🔢 اختر عدد الأرقام:</label>
+            <div class="settings-options">
+                <div class="settings-option selected" id="digits4" onclick="selectDigits(4)">
+                    <div class="option-name">4 أرقام</div>
+                    <div class="option-description">سهل - تقليدي</div>
+                </div>
+                <div class="settings-option" id="digits5" onclick="selectDigits(5)">
+                    <div class="option-name">5 أرقام</div>
+                    <div class="option-description">متوسط - تحدٍّ أكبر</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- اختيار عدد التخمينات -->
+        <div class="settings-section">
+            <label class="settings-label">🎯 اختر عدد التخمينات:</label>
+            <div class="settings-options">
+                <div class="settings-option" id="attempts10" onclick="selectAttempts(10)">
+                    <div class="option-name">10 محاولات</div>
+                    <div class="option-description">تحدي أكبر</div>
+                </div>
+                <div class="settings-option selected" id="attempts15" onclick="selectAttempts(15)">
+                    <div class="option-name">15 محاولات</div>
+                    <div class="option-description">متوسط</div>
+                </div>
+                <div class="settings-option" id="attempts20" onclick="selectAttempts(20)">
+                    <div class="option-name">20 محاولات</div>
+                    <div class="option-description">أسهل</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- اختيار المؤقت -->
+        <div class="settings-section">
+            <label class="settings-label">⏱️ اختر المؤقت:</label>
+            <div class="settings-options">
+                <div class="settings-option selected" id="timerNone" onclick="selectTimer('none')">
+                    <div class="option-name">وقت مفتوح</div>
+                    <div class="option-description">لعب بدون ضغط</div>
+                </div>
+                <div class="settings-option" id="timer10" onclick="selectTimer(10)">
+                    <div class="option-name">10 دقائق</div>
+                    <div class="option-description">متوسط</div>
+                </div>
+                <div class="settings-option" id="timer5" onclick="selectTimer(5)">
+                    <div class="option-name">5 دقائق</div>
+                    <div class="option-description">تحدي</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- ملخص الإعدادات -->
+        <div class="settings-section">
+            <div style="background: rgba(45, 180, 180, 0.1); padding: 15px; border-radius: 10px; border: 1px solid rgba(45, 180, 180, 0.3);">
+                <div style="color: #2db4b4; font-weight: bold; margin-bottom: 10px; font-size: 1.1em;">📊 ملخص إعداداتك:</div>
+                <div id="settingsSummary" style="color: #b8c1ec; line-height: 1.6;">
+                    • عدد الأرقام: <span style="color: #2db4b4; font-weight: bold;">4</span><br>
+                    • عدد التخمينات: <span style="color: #2db4b4; font-weight: bold;">15</span><br>
+                    • المؤقت: <span style="color: #2db4b4; font-weight: bold;">وقت مفتوح</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- زر البدء -->
+    <button id="startGameButton" class="start-button" onclick="startGame()" disabled>اختر مستوى للبدء</button>
+    
+    <!-- توقيع المطور في الصفحة الرئيسية -->
+    <div class="developer-signature">
+        تم التطوير بواسطة: <span>بلال حسين</span>
+    </div>
+</div>
+
+<!-- رسائل البانر -->
+<div id="messageBanner" class="message-banner"></div>
+
+<!-- اللعبة الرئيسية (مخفية في البداية) -->
+<div id="gameScreen" class="game-wrapper" style="display: none;">
+    <!-- زر الرجوع -->
+    <button class="back-button" onclick="goBackToLevelSelection()">↩ الرجوع إلى اختيار المستوى</button>
+    
+    <!-- شارة مستوى اللعبة -->
+    <div id="gameLevelBadge" class="game-level-badge"></div>
+    
+    <!-- اللعبة الرئيسية -->
+    <div class="container">
+        <!-- العنوان -->
+        <div class="header-title">
+            <h1 id="gameTitle">🎮 لعبة التخمين الذكية</h1>
+        </div>
+        
+        <p class="subtitle" id="gameSubtitle">حاول تخمين العدد السري المكون من أربعة أرقام مختلفة!</p>
+        
+        <!-- شريط الإحصائيات -->
+        <div class="stats-bar">
+            <div class="stat-item">
+                <div class="stat-value" id="currentAttempt">0</div>
+                <div class="stat-label">المحاولة الحالية</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="remainingAttempts">15</div>
+                <div class="stat-label">محاولات متبقية</div>
+            </div>
+            <div class="stat-item">
+                <div class="timer-container" id="timerContainer">
+                    <div class="timer" id="gameTime">00:00</div>
+                    <div class="timer-status" id="timerStatus">⏱️ يعمل</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- شريط التقدم -->
+        <div class="progress-container" id="progressContainer">
+            <div class="progress-label">
+                <span>تقدم اللعبة</span>
+                <span id="progressText">0%</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+            </div>
+        </div>
+        
+        <!-- قسم الإدخال -->
+        <div class="input-section" id="inputSection">
+            <div id="inputFieldContainer">
+                <input type="text" id="guess" maxlength="4" placeholder="أدخل 4 أرقام مختلفة" autocomplete="off">
+            </div>
+            <div class="buttons" id="buttonsContainer">
+                <button id="submitBtn" onclick="checkGuess()">🎯 تخمين</button>
+                <button id="hintButton" onclick="showHint()">💡 تلميح</button>
+                <button id="restartButton" onclick="restartGame()">🔄 إعادة اللعبة</button>
+            </div>
+        </div>
+        
+        <!-- النتائج -->
+        <div class="result-container" id="resultContainer">
+            <div id="result">أدخل تخمينك الأول!</div>
+        </div>
+        
+        <!-- سجل التخمينات -->
+        <div class="history-container" id="historyContainer">
+            <div class="history-title">
+                <span>📋 سجل التخمينات</span>
+                <span id="historyCount">0 تخمين</span>
+            </div>
+            <ul id="historyList"></ul>
+        </div>
+        
+        <!-- أدوات المساعدة -->
+        <div class="tools-section" id="toolsSection">
+            <div class="tools-title">🎨 أدوات المساعدة</div>
+            <p class="tools-description">اختر لوناً من الأسفل ثم انقر على أي رقم لتلوينه أو استخدم "مسح" لإزالة اللون</p>
+            
+            <!-- الأرقام من 1 إلى 0 -->
+            <div class="number-row" id="numberRow"></div>
+            
+            <!-- ألوان التلوين -->
+            <div class="color-picker" id="colorPicker">
+                <div class="color-item" onclick="chooseColor('blue')">
+                    <div class="color-box blue selected" id="colorBlue"></div>
+                    <div class="color-label">موجود</div>
+                </div>
+                <div class="color-item" onclick="chooseColor('green')">
+                    <div class="color-box green" id="colorGreen"></div>
+                    <div class="color-label">في مكانه</div>
+                </div>
+                <div class="color-item" onclick="chooseColor('yellow')">
+                    <div class="color-box yellow" id="colorYellow"></div>
+                    <div class="color-label">محتمل</div>
+                </div>
+                <div class="color-item" onclick="chooseColor('orange')">
+                    <div class="color-box orange" id="colorOrange"></div>
+                    <div class="color-label">غير موجود</div>
+                </div>
+                <div class="color-item" onclick="chooseColor('default')">
+                    <div class="color-box default" id="colorDefault"></div>
+                    <div class="color-label">مسح</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- سجل الألعاب -->
+    <div class="game-history-sidebar">
+        <div class="sidebar-header">
+            <h2 class="sidebar-title">📊 إحصائيات اللعبة</h2>
+        </div>
+        
+        <div class="sidebar-counters">
+            <div class="sidebar-counter sidebar-total">
+                <div class="sidebar-value" id="totalGames">0</div>
+                <div class="sidebar-label">إجمالي الألعاب</div>
+            </div>
+            <div class="sidebar-counter sidebar-win">
+                <div class="sidebar-value" id="winCount">0</div>
+                <div class="sidebar-label">فوز</div>
+            </div>
+            <div class="sidebar-counter sidebar-lose">
+                <div class="sidebar-value" id="loseCount">0</div>
+                <div class="sidebar-label">خسارة</div>
+            </div>
+            <div class="sidebar-counter sidebar-restart">
+                <div class="sidebar-value" id="restartCount">0</div>
+                <div class="sidebar-label">إعادة</div>
+            </div>
+        </div>
+        
+        <!-- قائمة سجل الألعاب -->
+        <div style="margin-top: 20px;">
+            <h3 style="color: #4cc9f0; margin-bottom: 10px; font-size: 1em;">آخر الألعاب</h3>
+            <ul id="gameHistoryList" style="list-style: none; padding: 0; margin: 0; max-height: 200px; overflow-y: auto;"></ul>
+        </div>
+        
+        <!-- زر التصفير -->
+        <div style="margin-top: 20px; text-align: center;">
+            <button id="resetHistoryButton" onclick="resetHistory()">🗑️ تصفير السجل</button>
+        </div>
+    </div>
+</div>
+
+<!-- توقيع المطور -->
+<div class="footer-developer" id="footerDeveloper" style="display: none;">
+    تم التطوير بواسطة: <span>بلال حسين</span>
+</div>
+
+<script>
+// ============= [ متغيرات اللعبة العامة ] =============
+let randomNumber = '';
+let history = [];
+let attempts = 0;
+let maxAttempts = 15;
+let selectedColor = 'blue';
+let previousGuesses = [];
+let gameHistoryData = [];
+let restartCount = 0;
+
+// ============= [ متغيرات مستوى اللعبة ] =============
+let gameLevel = '';
+let gameStartTime = 0;
+let timerInterval = null;
+let gameActive = false;
+let timeLimit = 0;
+
+// ============= [ متغيرات المستوى الحر ] =============
+let freeLevelDigits = 4; // 4 أو 5 أرقام
+let freeLevelAttempts = 15;
+let freeLevelTimer = 'none'; // 'none' أو 5 أو 10 (دقائق)
+
+// ============= [ نظام التعليمات ] =============
+function openInstructions() {
+    document.getElementById('instructionsOverlay').classList.add('show');
+    document.body.style.overflow = 'hidden';
+}
+
+function closeInstructions() {
+    document.getElementById('instructionsOverlay').classList.remove('show');
+    document.body.style.overflow = 'auto';
+}
+
+document.getElementById('instructionsOverlay').addEventListener('click', function(event) {
+    if (event.target === this) {
+        closeInstructions();
+    }
+});
+
+document.addEventListener('keydown', function(event) {
+    if (event.key === 'Escape' && document.getElementById('instructionsOverlay').classList.contains('show')) {
+        closeInstructions();
+    }
+});
+
+// ============= [ إعدادات المستوى الحر ] =============
+function selectDigits(num) {
+    freeLevelDigits = num;
+    
+    document.getElementById('digits4').classList.remove('selected');
+    document.getElementById('digits5').classList.remove('selected');
+    document.getElementById(`digits${num}`).classList.add('selected');
+    
+    // تحديث ملخص الإعدادات
+    updateSettingsSummary();
+}
+
+function selectAttempts(num) {
+    freeLevelAttempts = num;
+    
+    document.getElementById('attempts10').classList.remove('selected');
+    document.getElementById('attempts15').classList.remove('selected');
+    document.getElementById('attempts20').classList.remove('selected');
+    document.getElementById(`attempts${num}`).classList.add('selected');
+    
+    updateSettingsSummary();
+}
+
+function selectTimer(timer) {
+    freeLevelTimer = timer;
+    
+    document.getElementById('timerNone').classList.remove('selected');
+    document.getElementById('timer5').classList.remove('selected');
+    document.getElementById('timer10').classList.remove('selected');
+    
+    if (timer === 'none') {
+        document.getElementById('timerNone').classList.add('selected');
+    } else if (timer === 5) {
+        document.getElementById('timer5').classList.add('selected');
+    } else {
+        document.getElementById('timer10').classList.add('selected');
+    }
+    
+    updateSettingsSummary();
+}
+
+function updateSettingsSummary() {
+    const summary = document.getElementById('settingsSummary');
+    const digitsText = `• عدد الأرقام: <span style="color: #2db4b4; font-weight: bold;">${freeLevelDigits}</span><br>`;
+    const attemptsText = `• عدد التخمينات: <span style="color: #2db4b4; font-weight: bold;">${freeLevelAttempts}</span><br>`;
+    
+    let timerText = '';
+    if (freeLevelTimer === 'none') {
+        timerText = `• المؤقت: <span style="color: #2db4b4; font-weight: bold;">وقت مفتوح</span>`;
+    } else {
+        timerText = `• المؤقت: <span style="color: #2db4b4; font-weight: bold;">${freeLevelTimer} دقائق</span>`;
+    }
+    
+    summary.innerHTML = digitsText + attemptsText + timerText;
+}
+
+// ============= [ إدارة مستوى اللعبة ] =============
+function selectLevel(level) {
+    document.getElementById('normalLevel').classList.remove('selected', 'medium', 'advanced', 'free');
+    document.getElementById('mediumLevel').classList.remove('selected', 'medium', 'advanced', 'free');
+    document.getElementById('advancedLevel').classList.remove('selected', 'medium', 'advanced', 'free');
+    document.getElementById('freeLevel').classList.remove('selected', 'medium', 'advanced', 'free');
+    
+    const selectedCard = document.getElementById(`${level}Level`);
+    selectedCard.classList.add('selected');
+    
+    if (level === 'medium') {
+        selectedCard.classList.add('medium');
+    } else if (level === 'advanced') {
+        selectedCard.classList.add('advanced');
+    } else if (level === 'free') {
+        selectedCard.classList.add('free');
+    }
+    
+    gameLevel = level;
+    
+    const freeSettings = document.getElementById('freeLevelSettings');
+    if (level === 'free') {
+        freeSettings.classList.add('show');
+        updateSettingsSummary();
+    } else {
+        freeSettings.classList.remove('show');
+    }
+    
+    const startButton = document.getElementById('startGameButton');
+    startButton.disabled = false;
+    
+    if (level === 'normal') {
+        startButton.textContent = 'بدء المستوى العادي';
+        startButton.classList.remove('medium', 'advanced', 'free');
+    } else if (level === 'medium') {
+        startButton.textContent = 'بدء المستوى المتوسط';
+        startButton.classList.add('medium');
+        startButton.classList.remove('advanced', 'free');
+    } else if (level === 'advanced') {
+        startButton.textContent = 'بدء المستوى المتقدم';
+        startButton.classList.add('advanced');
+        startButton.classList.remove('medium', 'free');
+    } else {
+        startButton.textContent = 'بدء المستوى الحر';
+        startButton.classList.add('free');
+        startButton.classList.remove('medium', 'advanced');
+    }
+}
+
+function startGame() {
+    if (!gameLevel) return;
+    
+    document.getElementById('levelSelection').style.display = 'none';
+    document.getElementById('gameScreen').style.display = 'flex';
+    document.getElementById('footerDeveloper').style.display = 'block';
+    document.getElementById('helpIcon').style.display = 'none';
+    
+    initGame();
+    updateGameTitle();
+    applyLevelDesign();
+    
+    let welcomeMessage = '';
+    if (gameLevel === 'normal') {
+        welcomeMessage = '🎮 ابدأ لعبتك في المستوى العادي! أدخل 4 أرقام مختلفة';
+    } else if (gameLevel === 'medium') {
+        welcomeMessage = '⚡ المستوى المتوسط! لديك 10 دقائق لحل اللغز!';
+    } else if (gameLevel === 'advanced') {
+        welcomeMessage = '🔥 المستوى المتقدم! لديك 5 دقائق فقط لحل اللغز!';
+    } else {
+        let timerText = '';
+        if (freeLevelTimer === 'none') {
+            timerText = 'وقت مفتوح';
+        } else {
+            timerText = `${freeLevelTimer} دقائق`;
+        }
+        welcomeMessage = `🎮 المستوى الحر! لديك ${freeLevelAttempts} محاولة و${timerText}! العدد السري مكون من ${freeLevelDigits} أرقام!`;
+    }
+    
+    showMessage(welcomeMessage, 'success');
+}
+
+function goBackToLevelSelection() {
+    if (gameActive) {
+        if (!confirm('⚠️  هل تريد الرجوع إلى اختيار المستوى؟ سيتم فقدان تقدم اللعبة الحالية.')) {
+            return;
+        }
+    }
+    
+    clearInterval(timerInterval);
+    
+    document.getElementById('gameScreen').style.display = 'none';
+    document.getElementById('footerDeveloper').style.display = 'none';
+    document.getElementById('levelSelection').style.display = 'flex';
+    document.getElementById('helpIcon').style.display = 'flex';
+    
+    const startButton = document.getElementById('startGameButton');
+    startButton.disabled = true;
+    startButton.textContent = 'اختر مستوى للبدء';
+    startButton.classList.remove('medium', 'advanced', 'free');
+    
+    document.getElementById('normalLevel').classList.remove('selected', 'medium', 'advanced', 'free');
+    document.getElementById('mediumLevel').classList.remove('selected', 'medium', 'advanced', 'free');
+    document.getElementById('advancedLevel').classList.remove('selected', 'medium', 'advanced', 'free');
+    document.getElementById('freeLevel').classList.remove('selected', 'medium', 'advanced', 'free');
+    
+    document.getElementById('freeLevelSettings').classList.remove('show');
+    
+    showMessage('↩ تم الرجوع إلى شاشة اختيار المستوى', 'info');
+}
+
+function updateGameTitle() {
+    const title = document.getElementById('gameTitle');
+    const subtitle = document.getElementById('gameSubtitle');
+    const badge = document.getElementById('gameLevelBadge');
+    
+    if (gameLevel === 'normal') {
+        title.innerHTML = '😎 المستوى العادي';
+        title.classList.remove('medium', 'advanced', 'free');
+        subtitle.textContent = 'حاول تخمين العدد السري المكون من أربعة أرقام مختلفة! لديك 15 محاولة فقط.';
+        badge.innerHTML = '😎 المستوى العادي - وقت مفتوح';
+        badge.classList.remove('medium', 'advanced', 'free');
+    } else if (gameLevel === 'medium') {
+        title.innerHTML = '⚡ المستوى المتوسط';
+        title.classList.add('medium');
+        title.classList.remove('advanced', 'free');
+        subtitle.textContent = 'تحدي معتدل! حاول تخمين العدد السري المكون من أربعة أرقام مختلفة! لديك 10 دقائق و15 محاولة.';
+        badge.innerHTML = '⚡ المستوى المتوسط - 10 دقائق';
+        badge.classList.add('medium');
+        badge.classList.remove('advanced', 'free');
+    } else if (gameLevel === 'advanced') {
+        title.innerHTML = '🔥 المستوى المتقدم';
+        title.classList.add('advanced');
+        title.classList.remove('medium', 'free');
+        subtitle.textContent = 'تحدي حقيقي! حاول تخمين العدد السري المكون من أربعة أرقام مختلفة! لديك 5 دقائق و15 محاولة.';
+        badge.innerHTML = '🔥 المستوى المتقدم - 5 دقائق';
+        badge.classList.add('advanced');
+        badge.classList.remove('medium', 'free');
+    } else {
+        title.innerHTML = '🎮 المستوى الحر';
+        title.classList.add('free');
+        title.classList.remove('medium', 'advanced');
+        
+        let timerText = '';
+        if (freeLevelTimer === 'none') {
+            timerText = 'وقت مفتوح';
+        } else {
+            timerText = `${freeLevelTimer} دقائق`;
+        }
+        
+        subtitle.textContent = `تخصيص كامل! حاول تخمين العدد السري المكون من ${freeLevelDigits} أرقام مختلفة! لديك ${freeLevelAttempts} محاولة و${timerText}.`;
+        
+        badge.innerHTML = `🎮 المستوى الحر - ${freeLevelDigits} أرقام - ${freeLevelAttempts} محاولة${freeLevelTimer === 'none' ? '' : ` - ${freeLevelTimer} دقائق`}`;
+        badge.classList.add('free');
+        badge.classList.remove('medium', 'advanced');
+    }
+}
+
+function applyLevelDesign() {
+    const inputSection = document.getElementById('inputSection');
+    const progressContainer = document.getElementById('progressContainer');
+    const resultContainer = document.getElementById('resultContainer');
+    const historyContainer = document.getElementById('historyContainer');
+    const toolsSection = document.getElementById('toolsSection');
+    const inputFieldContainer = document.getElementById('inputFieldContainer');
+    const buttonsContainer = document.getElementById('buttonsContainer');
+    const numberRow = document.getElementById('numberRow');
+    const colorPicker = document.getElementById('colorPicker');
+    
+    inputSection.classList.remove('medium', 'advanced', 'free');
+    progressContainer.classList.remove('medium-progress', 'advanced-progress', 'free-progress');
+    resultContainer.classList.remove('medium', 'advanced', 'free');
+    resultContainer.classList.remove('medium-winning', 'advanced-winning', 'free-winning');
+    historyContainer.classList.remove('medium-history', 'advanced-history', 'free-history');
+    if (historyContainer.querySelector('.history-title')) {
+        historyContainer.querySelector('.history-title').classList.remove('medium', 'advanced', 'free');
+    }
+    toolsSection.classList.remove('medium-tools', 'advanced-tools', 'free-tools');
+    inputFieldContainer.classList.remove('medium-input', 'advanced-input', 'free-input');
+    buttonsContainer.classList.remove('medium-button', 'advanced-button', 'free-button');
+    numberRow.classList.remove('medium-number', 'advanced-number', 'free-number');
+    colorPicker.classList.remove('medium-color', 'advanced-color', 'free-color');
+    
+    if (gameLevel === 'medium') {
+        inputSection.classList.add('medium');
+        progressContainer.classList.add('medium-progress');
+        resultContainer.classList.add('medium');
+        historyContainer.classList.add('medium-history');
+        if (historyContainer.querySelector('.history-title')) {
+            historyContainer.querySelector('.history-title').classList.add('medium');
+        }
+        toolsSection.classList.add('medium-tools');
+        inputFieldContainer.classList.add('medium-input');
+        buttonsContainer.classList.add('medium-button');
+        numberRow.classList.add('medium-number');
+        colorPicker.classList.add('medium-color');
+    } else if (gameLevel === 'advanced') {
+        inputSection.classList.add('advanced');
+        progressContainer.classList.add('advanced-progress');
+        resultContainer.classList.add('advanced');
+        historyContainer.classList.add('advanced-history');
+        if (historyContainer.querySelector('.history-title')) {
+            historyContainer.querySelector('.history-title').classList.add('advanced');
+        }
+        toolsSection.classList.add('advanced-tools');
+        inputFieldContainer.classList.add('advanced-input');
+        buttonsContainer.classList.add('advanced-button');
+        numberRow.classList.add('advanced-number');
+        colorPicker.classList.add('advanced-color');
+    } else if (gameLevel === 'free') {
+        inputSection.classList.add('free');
+        progressContainer.classList.add('free-progress');
+        resultContainer.classList.add('free');
+        historyContainer.classList.add('free-history');
+        if (historyContainer.querySelector('.history-title')) {
+            historyContainer.querySelector('.history-title').classList.add('free');
+        }
+        toolsSection.classList.add('free-tools');
+        inputFieldContainer.classList.add('free-input');
+        buttonsContainer.classList.add('free-button');
+        numberRow.classList.add('free-number');
+        colorPicker.classList.add('free-color');
+    }
+}
+
+// ============= [ نظام الرسائل ] =============
+function showMessage(message, type = 'info') {
+    const banner = document.getElementById('messageBanner');
+    banner.textContent = message;
+    banner.className = 'message-banner';
+    
+    if (type === 'error') {
+        banner.classList.add('error');
+    } else if (type === 'warning') {
+        banner.classList.add('warning');
+    } else if (type === 'success') {
+        banner.classList.add('success');
+    }
+    
+    banner.classList.add('show');
+    
+    setTimeout(() => {
+        banner.classList.remove('show');
+    }, 3000);
+}
+
+// ============= [ تهيئة اللعبة حسب المستوى ] =============
+function initGame() {
+    // توليد الرقم العشوائي حسب عدد الأرقام
+    if (gameLevel === 'free') {
+        randomNumber = generateRandomNumber(freeLevelDigits);
+    } else {
+        randomNumber = generateRandomNumber(4);
+    }
+    
+    attempts = 0;
+    history = [];
+    previousGuesses = [];
+    gameActive = true;
+    
+    // إعداد عدد المحاولات حسب المستوى
+    if (gameLevel === 'free') {
+        maxAttempts = freeLevelAttempts;
+    } else {
+        maxAttempts = 15;
+    }
+    
+    // إعداد المؤقت حسب المستوى
+    gameStartTime = Date.now();
+    
+    if (gameLevel === 'normal') {
+        timeLimit = 0;
+    } else if (gameLevel === 'medium') {
+        timeLimit = 600;
+    } else if (gameLevel === 'advanced') {
+        timeLimit = 300;
+    } else if (gameLevel === 'free') {
+        if (freeLevelTimer === 'none') {
+            timeLimit = 0;
+        } else {
+            timeLimit = freeLevelTimer * 60;
+        }
+    }
+    
+    // تحديث مربع الإدخال حسب عدد الأرقام
+    const guessInput = document.getElementById('guess');
+    if (gameLevel === 'free') {
+        guessInput.maxLength = freeLevelDigits;
+        guessInput.placeholder = `أدخل ${freeLevelDigits} أرقام مختلفة`;
+    } else {
+        guessInput.maxLength = 4;
+        guessInput.placeholder = 'أدخل 4 أرقام مختلفة';
+    }
+    
+    guessInput.value = '';
+    
+    updateAttemptsDisplay();
+    updateProgressBar();
+    clearHistoryList();
+    resetHelperNumberColors();
+    resetResultDisplay();
+    
+    updateTimerDisplay();
+    startTimer();
+    
+    document.getElementById('restartButton').style.display = 'inline-block';
+    document.getElementById('hintButton').style.display = 'inline-block';
+    
+    document.getElementById('restartButton').disabled = true;
+    document.getElementById('restartButton').innerHTML = '🔄 إعادة اللعبة';
+    
+    const timerContainer = document.getElementById('timerContainer');
+    const gameTime = document.getElementById('gameTime');
+    const timerStatus = document.getElementById('timerStatus');
+    
+    timerContainer.classList.remove('medium', 'advanced', 'free');
+    gameTime.classList.remove('medium', 'advanced', 'free');
+    
+    if (gameLevel === 'normal' || (gameLevel === 'free' && freeLevelTimer === 'none')) {
+        timerStatus.textContent = '⏱️ وقت مفتوح';
+    } else {
+        timerStatus.textContent = '⏱️ يعمل';
+        
+        if (gameLevel === 'medium') {
+            timerContainer.classList.add('medium');
+            gameTime.classList.add('medium');
+        } else if (gameLevel === 'advanced') {
+            timerContainer.classList.add('advanced');
+            gameTime.classList.add('advanced');
+        } else if (gameLevel === 'free') {
+            timerContainer.classList.add('free');
+            gameTime.classList.add('free');
+        }
+    }
+    
+    document.getElementById('guess').disabled = false;
+    document.getElementById('submitBtn').disabled = false;
+    document.getElementById('hintButton').disabled = false;
+    document.getElementById('guess').focus();
+    
+    console.log('العدد السري (للتطوير):', randomNumber);
+    console.log('المستوى:', gameLevel);
+    console.log('الحد الأقصى للمحاولات:', maxAttempts);
+    console.log('حد الوقت:', timeLimit, 'ثانية');
+}
+
+// ============= [ توليد الرقم العشوائي ] =============
+function generateRandomNumber(digitsCount = 4) {
+    let digits = [];
+    while (digits.length < digitsCount) {
+        let randomDigit = Math.floor(Math.random() * 10);
+        if (!digits.includes(randomDigit)) {
+            digits.push(randomDigit);
+        }
+    }
+    return digits.join('');
+}
+
+// ============= [ التحقق من التخمين مع التحقق من الوقت ] =============
+function checkGuess() {
+    if (!gameActive) return;
+    
+    if (gameLevel !== 'normal' && timeLimit > 0) {
+        const elapsedSeconds = calculateElapsedTime();
+        if (elapsedSeconds >= timeLimit) {
+            endGameByTime();
+            return;
+        }
+    }
+    
+    const inputField = document.getElementById('guess');
+    const guess = inputField.value.trim();
+    
+    // التحقق من صحة الإدخال
+    if (!validateGuess(guess)) return;
+    
+    attempts++;
+    previousGuesses.push(guess);
+    
+    if (attempts === 1) {
+        document.getElementById('restartButton').disabled = false;
+        document.getElementById('restartButton').innerHTML = '🔄 إعادة اللعبة';
+        showMessage('✅ الآن يمكنك إعادة اللعبة!', 'success');
+    }
+    
+    const result = calculateResult(guess);
+    
+    // تحديد عدد الأرقام المطلوب للفوز
+    const requiredDigits = (gameLevel === 'free') ? freeLevelDigits : 4;
+    
+    if (result.correctPosition === requiredDigits) {
+        endGame(true, guess);
+        return;
+    }
+    
+    if (attempts >= maxAttempts) {
+        saveGuessHistory(guess, result);
+        updateAttemptsDisplay();
+        updateProgressBar();
+        endGame(false, guess);
+        return;
+    }
+    
+    saveGuessHistory(guess, result);
+    displayResult(guess, result);
+    
+    inputField.value = '';
+    inputField.focus();
+    updateAttemptsDisplay();
+    updateProgressBar();
+}
+
+// ============= [ التحقق من صحة التخمين ] =============
+function validateGuess(guess) {
+    const requiredDigits = (gameLevel === 'free') ? freeLevelDigits : 4;
+    
+    if (previousGuesses.includes(guess)) { 
+        showMessage('⚠️ لقد خمنت هذا الرقم مسبقاً!', 'warning');
+        return false; 
+    }
+    
+    if (guess.length !== requiredDigits) { 
+        showMessage(`⚠️ يجب إدخال ${requiredDigits} أرقام بالضبط!`, 'warning');
+        return false; 
+    }
+    
+    if (!/^\d+$/.test(guess)) { 
+        showMessage('⚠️ يجب أن تحتوي على أرقام فقط!', 'warning');
+        return false; 
+    }
+    
+    if (new Set(guess).size !== requiredDigits) {
+        showMessage(`⚠️ يجب أن تكون الأرقام ${requiredDigits} أرقام مختلفة!`, 'warning');
+        return false; 
+    }
+    
+    return true;
+}
+
+// ============= [ حساب نتيجة التخمين ] =============
+function calculateResult(guess) {
+    let correctPosition = 0;
+    let correctNumber = 0;
+    const guessedDigits = guess.split('');
+    const randomDigits = randomNumber.split('');
+    
+    guessedDigits.forEach((digit, index) => {
+        if (digit === randomDigits[index]) {
+            correctPosition++;
+        }
+    });
+    
+    guessedDigits.forEach((digit, index) => {
+        if (digit !== randomDigits[index] && randomDigits.includes(digit)) {
+            correctNumber++;
+        }
+    });
+    
+    return { correctPosition, correctNumber };
+}
+
+// ============= [ نهاية اللعبة بسبب الوقت ] =============
+function endGameByTime() {
+    gameActive = false;
+    clearInterval(timerInterval);
+    
+    const resultDiv = document.getElementById('result');
+    const resultContainer = document.getElementById('resultContainer');
+    
+    let levelText = '';
+    if (gameLevel === 'medium') {
+        levelText = 'المتوسط (10 دقائق)';
+    } else if (gameLevel === 'advanced') {
+        levelText = 'المتقدم (5 دقائق)';
+    } else if (gameLevel === 'free') {
+        levelText = `الحر (${freeLevelTimer} دقائق)`;
+    }
+    
+    const requiredDigits = (gameLevel === 'free') ? freeLevelDigits : 4;
+    
+    const finalMessage = `⏰ <strong>انتهى الوقت!</strong><br><br>
+    🔢 العدد الصحيح: ${randomNumber}<br>
+    🎯 عدد المحاولات: ${attempts} من ${maxAttempts}<br>
+    🔢 عدد الأرقام: ${requiredDigits}<br>
+    ⚡ المستوى: ${levelText}<br>
+    💔 انتهى الوقت قبل أن تتمكن من الفوز!`;
+    
+    resultDiv.innerHTML = finalMessage;
+    resultContainer.classList.add('losing');
+    
+    const totalElapsed = calculateElapsedTime();
+    recordGame("خسارة - الوقت", attempts, totalElapsed);
+    
+    if (gameLevel === 'medium') {
+        showMessage('⏰ انتهى الوقت! خسرت في المستوى المتوسط', 'error');
+    } else if (gameLevel === 'advanced') {
+        showMessage('⏰ انتهى الوقت! خسرت في المستوى المتقدم', 'error');
+    } else {
+        showMessage('⏰ انتهى الوقت! خسرت في المستوى الحر', 'error');
+    }
+    
+    document.getElementById('guess').disabled = true;
+    document.getElementById('submitBtn').disabled = true;
+    document.getElementById('hintButton').disabled = true;
+    document.getElementById('restartButton').disabled = false;
+    document.getElementById('restartButton').innerHTML = '🎮 لعبة جديدة';
+}
+
+// ============= [ نهاية اللعبة العادية ] =============
+function endGame(isWin, guess) {
+    gameActive = false;
+    clearInterval(timerInterval);
+    
+    const resultDiv = document.getElementById('result');
+    const resultContainer = document.getElementById('resultContainer');
+    
+    const totalElapsed = calculateElapsedTime();
+    const minutes = Math.floor(totalElapsed / 60);
+    const seconds = totalElapsed % 60;
+    
+    const requiredDigits = (gameLevel === 'free') ? freeLevelDigits : 4;
+    
+    let finalMessage = '';
+    
+    if (isWin) {
+        finalMessage = `🎉 <strong>تهانينا! لقد فزت!</strong><br><br>
+        🔢 العدد الصحيح: ${randomNumber}<br>
+        ⏱️ الوقت المستغرق: ${minutes}:${seconds.toString().padStart(2, '0')}<br>
+        🎯 عدد المحاولات: ${attempts} من ${maxAttempts}<br>
+        🔢 عدد الأرقام: ${requiredDigits}<br>
+        ⭐ معدل الكفاءة: ${Math.round((maxAttempts - attempts + 1) / maxAttempts * 100)}%`;
+        
+        if (gameLevel === 'medium') {
+            finalMessage += `<br>⚡ المستوى: المتوسط (10 دقائق)`;
+            resultContainer.classList.add('medium-winning');
+        } else if (gameLevel === 'advanced') {
+            finalMessage += `<br>🔥 المستوى: المتقدم (5 دقائق)`;
+            resultContainer.classList.add('advanced-winning');
+        } else if (gameLevel === 'free') {
+            let timerText = freeLevelTimer === 'none' ? 'وقت مفتوح' : `${freeLevelTimer} دقائق`;
+            finalMessage += `<br>🎮 المستوى: الحر (${freeLevelAttempts} محاولة، ${timerText})`;
+            resultContainer.classList.add('free-winning');
+        }
+        
+        resultContainer.classList.add('winning');
+        recordGame("فوز", attempts, totalElapsed);
+        showMessage('🎉 تهانينا! لقد فزت باللعبة!', 'success');
+    } else {
+        const result = calculateResult(guess);
+        const resultText = generateResultText(result);
+        
+        finalMessage = `💔 <strong>انتهت المحاولات!</strong><br><br>
+        🔢 العدد الصحيح: ${randomNumber}<br>
+        ⏱️ الوقت المستغرق: ${minutes}:${seconds.toString().padStart(2, '0')}<br>
+        🔢 عدد الأرقام: ${requiredDigits}<br>
+        🎯 المحاولة الأخيرة: ${resultText.positionText}<br>
+        📊 ${resultText.numberText}`;
+        
+        if (gameLevel === 'medium') {
+            finalMessage += `<br>⚡ المستوى: المتوسط (10 دقائق)`;
+        } else if (gameLevel === 'advanced') {
+            finalMessage += `<br>🔥 المستوى: المتقدم (5 دقائق)`;
+        } else if (gameLevel === 'free') {
+            let timerText = freeLevelTimer === 'none' ? 'وقت مفتوح' : `${freeLevelTimer} دقائق`;
+            finalMessage += `<br>🎮 المستوى: الحر (${freeLevelAttempts} محاولة، ${timerText})`;
+        }
+        
+        resultContainer.classList.add('losing');
+        recordGame("خسارة", attempts, totalElapsed);
+        showMessage('💔 انتهت المحاولات! حاول مرة أخرى', 'warning');
+    }
+    
+    resultDiv.innerHTML = finalMessage;
+    
+    document.getElementById('guess').disabled = true;
+    document.getElementById('submitBtn').disabled = true;
+    document.getElementById('hintButton').disabled = true;
+    
+    document.getElementById('restartButton').disabled = false;
+    document.getElementById('restartButton').innerHTML = '🎮 لعبة جديدة';
+    
+    updateAttemptsDisplay();
+    updateProgressBar();
+}
+
+// ============= [ إعادة تشغيل اللعبة ] =============
+function restartGame() {
+    document.getElementById('restartButton').innerHTML = '🔄 إعادة اللعبة';
+    
+    if (gameActive && attempts > 0) {
+        const totalElapsed = calculateElapsedTime();
+        const minutes = Math.floor(totalElapsed / 60);
+        const seconds = totalElapsed % 60;
+        const timeStr = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        
+        recordGame("إعادة", attempts, totalElapsed);
+        
+        restartCount++;
+        updateGameCounters();
+        
+        const requiredDigits = (gameLevel === 'free') ? freeLevelDigits : 4;
+        
+        const restartMessage = `🔄 <strong>تم إعادة اللعبة!</strong><br><br>
+        ⏱️ وقت اللعبة السابقة: ${timeStr}<br>
+        🎯 عدد التخمينات: ${attempts} من ${maxAttempts}<br>
+        🔢 عدد الأرقام: ${requiredDigits}<br>
+        🔢 العدد السري: ${randomNumber}`;
+        
+        showRestartMessage(restartMessage);
+        showMessage('🔄 تم إعادة اللعبة بنجاح', 'info');
+    } else if (!gameActive && attempts > 0) {
+        showMessage('🎮 ابدأ لعبتك الجديدة!', 'info');
+    } else {
+        showMessage('🎮 ابدأ بتخمينك الأول!', 'info');
+    }
+    
+    initGame();
+}
+
+// ============= [ حساب الوقت المنقضي ] =============
+function calculateElapsedTime() {
+    if (!gameActive) {
+        const totalPlayTime = Date.now() - gameStartTime;
+        return Math.floor(totalPlayTime / 1000);
+    }
+    
+    const currentTime = Date.now();
+    const totalPlayTime = currentTime - gameStartTime;
+    return Math.floor(totalPlayTime / 1000);
+}
+
+// ============= [ تحديث عرض المؤقت مع التحقق من الوقت المتبقي ] =============
+function updateTimerDisplay() {
+    const elapsedSeconds = calculateElapsedTime();
+    
+    if (timeLimit > 0) {
+        const remainingSeconds = timeLimit - elapsedSeconds;
+        
+        if (remainingSeconds <= 0 && gameActive) {
+            document.getElementById('gameTime').textContent = '00:00';
+            endGameByTime();
+            return '00:00';
+        }
+        
+        const minutes = Math.floor(Math.max(0, remainingSeconds) / 60);
+        const seconds = Math.max(0, remainingSeconds) % 60;
+        
+        const timeStr = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        document.getElementById('gameTime').textContent = timeStr;
+        
+        const timerElement = document.getElementById('gameTime');
+        
+        timerElement.classList.remove('danger');
+        timerElement.style.color = '';
+        
+        if (remainingSeconds <= 60 && remainingSeconds > 0 && gameActive) {
+            timerElement.classList.add('danger');
+            if (remainingSeconds <= 30) {
+                if (remainingSeconds % 2 === 0) {
+                    if (gameLevel === 'medium') {
+                        timerElement.style.color = '#f8961e';
+                    } else if (gameLevel === 'advanced') {
+                        timerElement.style.color = '#f72585';
+                    } else if (gameLevel === 'free') {
+                        timerElement.style.color = '#2db4b4';
+                    }
+                } else {
+                    timerElement.style.color = '#ffffff';
+                }
+            }
+        }
+        
+        return timeStr;
+    } else {
+        const minutes = Math.floor(elapsedSeconds / 60);
+        const seconds = elapsedSeconds % 60;
+        
+        const timeStr = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        document.getElementById('gameTime').textContent = timeStr;
+        
+        const timerElement = document.getElementById('gameTime');
+        timerElement.classList.remove('danger');
+        timerElement.style.color = '';
+        
+        return timeStr;
+    }
+}
+
+// ============= [ تشغيل المؤقت ] =============
+function startTimer() {
+    clearInterval(timerInterval);
+    
+    timerInterval = setInterval(() => {
+        if (!gameActive) return;
+        updateTimerDisplay();
+    }, 1000);
+}
+
+// ============= [ باقي الدوال ] =============
+function saveGuessHistory(guess, result) {
+    history.push({
+        guess,
+        result,
+        attempt: attempts
+    });
+    
+    const historyList = document.getElementById('historyList');
+    const historyItem = document.createElement('li');
+    historyItem.className = 'history-item';
+    
+    const resultText = generateResultText(result);
+    
+    historyItem.innerHTML = `
+        <div class="guess-info">
+            <span class="guess-attempt">${attempts}</span>
+            <span class="guess-number">${guess}</span>
+        </div>
+        <div class="feedback-text">
+            <div style="color: #4cc9f0; font-size: 0.9em;">${resultText.positionText}</div>
+            <div style="color: #b8c1ec; font-size: 0.9em;">${resultText.numberText}</div>
+        </div>
+    `;
+    
+    historyList.prepend(historyItem);
+    
+    if (!gameActive) {
+        document.getElementById('historyCount').textContent = `${maxAttempts} تخمين`;
+    } else {
+        document.getElementById('historyCount').textContent = `${attempts} تخمين`;
+    }
+    
+    if (historyList.children.length > 5) {
+        historyList.style.maxHeight = '200px';
+    }
+}
+
+function generateResultText(result) {
+    const positionText = result.correctPosition === 0 ? 
+        "0 أرقام صحيحة في المكان الصحيح" :
+        `${result.correctPosition} أرقام صحيحة في المكان الصحيح`;
+    
+    const numberText = result.correctNumber === 0 ? 
+        "0 أرقام صحيحة في المكان الخاطئ" :
+        `${result.correctNumber} أرقام صحيحة في المكان الخاطئ`;
+    
+    return { positionText, numberText };
+}
+
+function displayResult(guess, result) {
+    const resultDiv = document.getElementById('result');
+    const resultContainer = document.getElementById('resultContainer');
+    
+    const resultText = generateResultText(result);
+    
+    const message = `🎯 المحاولة ${attempts}: ${guess}<br>
+    <strong>${resultText.positionText}</strong><br>
+    <strong>${resultText.numberText}</strong>`;
+    
+    resultDiv.innerHTML = message;
+    resultContainer.classList.remove('winning', 'medium-winning', 'advanced-winning', 'free-winning', 'losing', 'restart-message');
+}
+
+function showRestartMessage(message) {
+    const resultDiv = document.getElementById('result');
+    const resultContainer = document.getElementById('resultContainer');
+    
+    resultDiv.innerHTML = message;
+    resultContainer.classList.remove('winning', 'medium-winning', 'advanced-winning', 'free-winning', 'losing');
+    resultContainer.classList.add('restart-message');
+}
+
+function recordGame(result, attempts, time) {
+    const gameNumber = gameHistoryData.length + 1;
+    
+    gameHistoryData.push({ 
+        gameNumber, 
+        result, 
+        attempts,
+        maxAttempts,
+        time,
+        date: new Date().toLocaleDateString('ar-SA'),
+        timestamp: Date.now(),
+        level: gameLevel,
+        levelSettings: gameLevel === 'free' ? {
+            digits: freeLevelDigits,
+            attempts: freeLevelAttempts,
+            timer: freeLevelTimer
+        } : null
+    });
+    
+    localStorage.setItem('gameHistoryData', JSON.stringify(gameHistoryData));
+    updateGameHistory();
+}
+
+function updateGameHistory() {
+    const historyList = document.getElementById('gameHistoryList');
+    historyList.innerHTML = '';
+    
+    const recentGames = gameHistoryData.slice(-5).reverse();
+    
+    if (recentGames.length === 0) {
+        const li = document.createElement('li');
+        li.innerHTML = '<div style="text-align: center; color: #b8c1ec; padding: 15px; font-size: 0.9em;">لا توجد ألعاب سابقة</div>';
+        historyList.appendChild(li);
+        document.getElementById('resetHistoryButton').style.display = 'none';
+        return;
+    }
+    
+    recentGames.forEach(game => {
+        const li = document.createElement('li');
+        
+        let bgColor = 'rgba(76, 201, 240, 0.1)';
+        let borderColor = '#4cc9f0';
+        let levelIcon = '😎';
+        
+        if (game.level === 'medium') {
+            bgColor = 'rgba(248, 150, 30, 0.1)';
+            borderColor = '#f8961e';
+            levelIcon = '⚡';
+        } else if (game.level === 'advanced') {
+            bgColor = 'rgba(247, 37, 133, 0.1)';
+            borderColor = '#f72585';
+            levelIcon = '🔥';
+        } else if (game.level === 'free') {
+            bgColor = 'rgba(45, 180, 180, 0.1)';
+            borderColor = '#2db4b4';
+            levelIcon = '🎮';
+        }
+        
+        li.style.cssText = `
+            padding: 10px;
+            margin-bottom: 8px;
+            border-radius: 6px;
+            background: ${bgColor};
+            border-left: 3px solid ${borderColor};
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        `;
+        
+        const timeStr = `${Math.floor(game.time / 60)}:${(game.time % 60).toString().padStart(2, '0')}`;
+        
+        li.innerHTML = `
+            <div>
+                <div style="font-weight: bold; color: white;">${levelIcon} ${game.result}</div>
+                <div style="font-size: 0.8em; color: #b8c1ec;">${game.date}</div>
+            </div>
+            <div style="text-align: left;">
+                <div style="font-size: 0.9em; color: white;">${game.attempts}/${game.maxAttempts}</div>
+                <div style="font-size: 0.8em; color: #b8c1ec;">${timeStr}</div>
+            </div>
+        `;
+        
+        historyList.appendChild(li);
+    });
+    
+    updateGameCounters();
+    document.getElementById('resetHistoryButton').style.display = 'block';
+}
+
+function updateGameCounters() {
+    let winCount = 0;
+    let loseCount = 0;
+    let restartCountLocal = 0;
+    
+    gameHistoryData.forEach(game => {
+        if (game.result.includes("فوز")) winCount++;
+        if (game.result.includes("خسارة")) loseCount++;
+        if (game.result.includes("إعادة")) restartCountLocal++;
+    });
+    
+    const totalGames = winCount + loseCount + restartCountLocal;
+    
+    document.getElementById('totalGames').textContent = totalGames;
+    document.getElementById('winCount').textContent = winCount;
+    document.getElementById('loseCount').textContent = loseCount;
+    document.getElementById('restartCount').textContent = restartCountLocal;
+    
+    restartCount = restartCountLocal;
+    
+    const resetButton = document.getElementById('resetHistoryButton');
+    if (totalGames > 0) {
+        resetButton.style.display = 'block';
+    } else {
+        resetButton.style.display = 'none';
+    }
+}
+
+function resetHistory() {
+    if (gameHistoryData.length === 0) {
+        showMessage('📭 لا توجد سجلات لتصفيرها!', 'info');
+        return;
+    }
+    
+    const recordCount = gameHistoryData.length;
+    gameHistoryData = [];
+    restartCount = 0;
+    
+    localStorage.removeItem('gameHistoryData');
+    updateGameCounters();
+    updateGameHistory();
+    
+    document.getElementById('resetHistoryButton').style.display = 'none';
+    showMessage(`🗑️ تم تصفير ${recordCount} سجل بنجاح!`, 'success');
+}
+
+// ============= [ أدوات التلوين ] =============
+function setupNumberTools() {
+    const numberRow = document.getElementById('numberRow');
+    numberRow.innerHTML = '';
+    
+    const numbers = [0, 9, 8, 7, 6, 5, 4, 3, 2, 1];
+    
+    numbers.forEach(number => {
+        const container = document.createElement('div');
+        container.className = 'number-box-container';
+        
+        const numberBox = document.createElement('div');
+        numberBox.className = 'number-box';
+        numberBox.textContent = number;
+        numberBox.dataset.number = number;
+        
+        const colorIndicator = document.createElement('div');
+        colorIndicator.className = 'color-indicator';
+        colorIndicator.id = `colorIndicator${number}`;
+        colorIndicator.dataset.number = number;
+        
+        numberBox.addEventListener('click', function() {
+            const indicator = document.getElementById(`colorIndicator${number}`);
+            
+            if (selectedColor === 'default') {
+                indicator.className = 'color-indicator';
+                indicator.style.backgroundColor = 'transparent';
+                indicator.style.border = '1px solid rgba(255, 255, 255, 0.2)';
+            } else {
+                let colorClass = '';
+                switch(selectedColor) {
+                    case 'blue': colorClass = 'blue'; break;
+                    case 'green': colorClass = 'green'; break;
+                    case 'yellow': colorClass = 'yellow'; break;
+                    case 'orange': colorClass = 'orange'; break;
+                }
+                indicator.className = 'color-indicator ' + colorClass;
+            }
+            
+            this.style.transform = 'scale(1.1)';
+            this.style.boxShadow = '0 0 10px rgba(76, 201, 240, 0.5)';
+            setTimeout(() => {
+                this.style.transform = '';
+                this.style.boxShadow = '';
+            }, 200);
+        });
+        
+        container.appendChild(numberBox);
+        container.appendChild(colorIndicator);
+        numberRow.appendChild(container);
+    });
+}
+
+function resetHelperNumberColors() {
+    for (let i = 0; i < 10; i++) {
+        const indicator = document.getElementById(`colorIndicator${i}`);
+        if (indicator) {
+            indicator.className = 'color-indicator';
+            indicator.style.backgroundColor = 'transparent';
+            indicator.style.border = '1px solid rgba(255, 255, 255, 0.2)';
+        }
+    }
+}
+
+function chooseColor(color) {
+    selectedColor = color;
+    
+    document.querySelectorAll('.color-box').forEach(box => {
+        box.classList.remove('selected');
+    });
+    
+    document.getElementById(`color${color.charAt(0).toUpperCase() + color.slice(1)}`).classList.add('selected');
+}
+
+// ============= [ وظائف المساعدة ] =============
+function showHint() {
+    if (!gameActive || attempts === 0) {
+        showMessage('⚠️ لا يمكن عرض تلميح الآن!', 'warning');
+        return;
+    }
+    
+    const hints = [
+        "💡 حاول تبديل مواقع الأرقام الصحيحة",
+        "💡 ركز على الأرقام الموجودة في مكانها الصحيح",
+        "💡 بعض الأرقام غير موجودة في العدد السري",
+        "💡 جرب مجموعة أرقام جديدة في المحاولة القادمة",
+        "💡 استخدم عملية الإقصاء لتضييق الخيارات"
+    ];
+    
+    const hint = hints[Math.floor(Math.random() * hints.length)];
+    showMessage(hint, 'info');
+}
+
+function updateAttemptsDisplay() {
+    const currentAttempt = gameActive ? attempts : maxAttempts;
+    const remainingAttempts = gameActive ? maxAttempts - attempts : 0;
+    
+    document.getElementById('currentAttempt').textContent = currentAttempt;
+    document.getElementById('remainingAttempts').textContent = remainingAttempts;
+}
+
+function updateProgressBar() {
+    const progress = gameActive ? (attempts / maxAttempts) * 100 : 100;
+    const progressFill = document.getElementById('progressFill');
+    const progressText = document.getElementById('progressText');
+    
+    progressFill.style.width = `${progress}%`;
+    progressText.textContent = `${Math.round(progress)}%`;
+    
+    if (progress >= 100) {
+        progressFill.style.background = 'linear-gradient(90deg, #f72585, #b5179e)';
+    } else if (progress > 70) {
+        progressFill.style.background = 'linear-gradient(90deg, #f8961e, #f3722c)';
+    } else {
+        if (gameLevel === 'medium') {
+            progressFill.style.background = 'linear-gradient(90deg, #f8961e, #f3722c)';
+        } else if (gameLevel === 'advanced') {
+            progressFill.style.background = 'linear-gradient(90deg, #f72585, #b5179e)';
+        } else if (gameLevel === 'free') {
+            progressFill.style.background = 'linear-gradient(90deg, #2db4b4, #209090)';
+        } else {
+            progressFill.style.background = 'linear-gradient(90deg, #4cc9f0, #4361ee)';
+        }
+    }
+}
+
+function clearHistoryList() {
+    document.getElementById('historyList').innerHTML = '';
+    document.getElementById('historyCount').textContent = '0 تخمين';
+}
+
+function resetResultDisplay() {
+    document.getElementById('result').innerHTML = 'أدخل تخمينك الأول!';
+    document.getElementById('resultContainer').classList.remove('winning', 'medium-winning', 'advanced-winning', 'free-winning', 'losing', 'restart-message');
+}
+
+// ============= [ التهيئة عند تحميل الصفحة ] =============
+window.addEventListener('DOMContentLoaded', () => {
+    const savedHistory = localStorage.getItem('gameHistoryData');
+    if (savedHistory) {
+        try {
+            gameHistoryData = JSON.parse(savedHistory);
+        } catch (e) {
+            gameHistoryData = [];
+        }
+    }
+    
+    setupNumberTools();
+    chooseColor('blue');
+    updateGameHistory();
+    
+    document.getElementById('guess').addEventListener('input', (e) => {
+        e.target.value = e.target.value.replace(/[^0-9]/g, '');
+    });
+    
+    document.getElementById('guess').addEventListener('keydown', function(event) {
+        if (event.key === "Enter" && !this.disabled) {
+            checkGuess();
+        }
+    });
+    
+    setTimeout(() => {
+        showMessage('🎮 مرحباً بك في لعبة التخمين الذكية! اضغط على ؟ للتعرف على قواعد اللعبة', 'success');
+    }, 500);
+});
+</script>
+</body>
+</html>
